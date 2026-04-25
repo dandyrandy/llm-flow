@@ -1,0 +1,54 @@
+{
+  "name": "@llm-flow/multi-model",
+  "version": "0.1.0",
+  "description": "Run a prompt against multiple AI provider CLIs in parallel; ships as CLI and MCP server",
+  "keywords": ["ai", "multi-model", "claude", "gemini", "codex", "mcp", "cli"],
+  "author": "Randy Marsh",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "bin": {
+    "multi-model": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "AGENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dandyrandy/llm-flow.git",
+    "directory": "packages/multi-model"
+  },
+  "bugs": {
+    "url": "https://github.com/dandyrandy/llm-flow/issues"
+  },
+  "homepage": "https://github.com/dandyrandy/llm-flow/tree/main/packages/multi-model#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

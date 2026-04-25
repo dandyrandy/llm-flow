@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# install-portable — drop the llm-flow skills/agents/hooks into a target .claude/
+# for environments that don't use the Claude Code plugin loader (older CC versions,
+# Cursor, Aider, plain CLAUDE.md-based setups, etc.).
+#
+# Usage:
+#   install-portable --user                 install to ~/.claude/
+#   install-portable --project [PATH]       install to PATH/.claude/ (default: cwd)
+#   install-portable --uninstall --user
+#   install-portable --uninstall --project [PATH]
+#
+# Layout produced under <target>/.claude/:
+#   skills/llm-flow-*/SKILL.md
+#   agents/llm-flow-*.md
+#   plus a printed reminder about the multi-model CLI and MCP setup.
+#
+# Skill and agent names are prefixed with `llm-flow-` to avoid collision with
+# project-local skills the user already has.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SKILLS_SRC="$PLUGIN_ROOT/skills"
+AGENTS_SRC="$PLUGIN_ROOT/agents"
+
+mode=""
+target_root=""
+uninstall=0
+
+usage() {
+  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-0}"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --user)
+      mode="user"
+      ;;
+    --project)
+      mode="project"
+      if [[ $# -ge 2 && "$2" != --* ]]; then
+        target_root="$2"
+        shift
+      else
+        target_root="$PWD"
+      fi
+      ;;
+    --uninstall)
+      uninstall=1
+      ;;
+    -h|--help)
+      usage 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      usage 2
+      ;;
+  esac
+  shift
+done
+
+if [[ -z "$mode" ]]; then
+  echo "specify --user or --project [PATH]" >&2
+  usage 2
+fi
+
+if [[ "$mode" == "user" ]]; then
+  target_root="$HOME"
+fi
+
+target_claude="$target_root/.claude"
+target_skills="$target_claude/skills"
+target_agents="$target_claude/agents"
+
+if [[ "$uninstall" -eq 1 ]]; then
+  echo "Uninstalling llm-flow skills/agents from $target_claude"
+  rm -rf "$target_skills"/llm-flow-*
+  rm -f "$target_agents"/llm-flow-*.md
+  echo "Done. (Multi-model MCP / CLI not removed — uninstall those separately if desired.)"
+  exit 0
+fi
+
+mkdir -p "$target_skills" "$target_agents"
+
+echo "Installing llm-flow skills to $target_skills/llm-flow-*"
+for dir in "$SKILLS_SRC"/*/; do
+  name="$(basename "$dir")"
+  dest="$target_skills/llm-flow-$name"
+  rm -rf "$dest"
+  cp -R "$dir" "$dest"
+done
+
+echo "Installing llm-flow agents to $target_agents/llm-flow-*.md"
+for file in "$AGENTS_SRC"/*.md; do
+  name="$(basename "$file" .md)"
+  dest="$target_agents/llm-flow-$name.md"
+  cp "$file" "$dest"
+done
+
+cat <<EOF
+
+llm-flow installed (portable mode).
+
+Skills are available as /llm-flow-analyze, /llm-flow-plan, /llm-flow-revise-plan,
+/llm-flow-build, /llm-flow-review-build, /llm-flow-rebuild, /llm-flow-document,
+/llm-flow-full-cycle, /llm-flow-new-workflow.
+
+Subagents are available as @llm-flow-explorer, @llm-flow-planner, @llm-flow-implementer,
+@llm-flow-reviewer, @llm-flow-synthesizer, @llm-flow-documenter, @llm-flow-summarizer.
+
+NOTE: portable mode does NOT auto-install the Stop-hook iteration-cap defense or the
+multi-model MCP server. To enable them in this environment:
+
+  1) Install @llm-flow/multi-model globally:
+       npm install -g @llm-flow/multi-model
+  2) (Optional) Register the multi-model MCP server in your client of choice using the
+     content of ${PLUGIN_ROOT}/.mcp.json as a template.
+  3) (Optional) Wire the Stop hook by copying ${PLUGIN_ROOT}/hooks/check-iteration-cap.sh
+     into your client's hooks configuration.
+
+For the full experience, prefer plugin-mode install:
+    claude plugin install <git-url-of-this-repo>
+EOF

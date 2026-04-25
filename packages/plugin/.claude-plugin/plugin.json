@@ -1,0 +1,12 @@
+{
+  "name": "llm-flow",
+  "version": "0.1.0",
+  "description": "Multi-model analyze → plan → revise → build → review → rebuild → document workflow as a Claude Code plugin",
+  "author": "Randy Marsh",
+  "license": "MIT",
+  "keywords": ["workflow", "multi-model", "code-review", "planning"],
+  "skills": "skills",
+  "agents": "agents",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": ".mcp.json"
+}

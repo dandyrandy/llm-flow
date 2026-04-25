@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(npm run typecheck:*)",
+      "WebFetch(domain:docs.claude.com)",
+      "Bash(npm pack *)"
+    ]
+  }
+}
