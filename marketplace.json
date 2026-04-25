@@ -1,0 +1,10 @@
+{
+  "name": "llm-flow-marketplace",
+  "plugins": [
+    {
+      "name": "llm-flow",
+      "source": "git+https://github.com/dandyrandy/llm-flow.git",
+      "path": "packages/plugin"
+    }
+  ]
+}

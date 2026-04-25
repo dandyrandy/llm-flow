@@ -17,7 +17,8 @@ npm install -g @llm-flow/multi-model
 multi-model doctor
 
 # 2. The plugin (Claude Code plugin mode)
-claude plugin install https://github.com/dandyrandy/llm-flow
+claude marketplace add https://raw.githubusercontent.com/dandyrandy/llm-flow/main/marketplace.json
+claude plugin install llm-flow
 
 # Or portable mode (for non-Claude-Code tools):
 npx --package @llm-flow/plugin llm-flow-install-portable --project .
